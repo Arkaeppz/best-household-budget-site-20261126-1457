@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeLedger — Household money HQ</title>
+<meta name="description" content="HomeLedger is a household money HQ: a worked-example month with budgets vs actuals, a 50/30/20 planner, an expense log, savings-goal and debt-payoff calculators, and a plain-English guide. No account, no tracking, works offline.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/">Home<b>Ledger</b><small>Household money HQ</small></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/" data-route="">Dashboard</a>
+      <a href="#/planner" data-route="planner">Planner</a>
+      <a href="#/expenses" data-route="expenses">Expenses</a>
+      <a href="#/goals" data-route="goals">Goals</a>
+      <a href="#/debt" data-route="debt">Debt</a>
+      <a href="#/guide" data-route="guide">Guide</a>
+    </nav>
+  </div>
+</header>
+<main id="view" class="wrap"></main>
+<footer>
+  <div class="rule">
+    <b>HomeLedger</b> — a household budget site that works offline: no account, no
+    tracking, no network. The Alvarez household's November 2026 month is worked-example
+    data written for this site, so every tool has real figures to work with; replace
+    them with your own and the tools still work. Built as plain static files.
+  </div>
+</footer>
+</body>
+</html>
