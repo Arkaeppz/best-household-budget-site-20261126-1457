@@ -171,6 +171,22 @@ a:hover { color: var(--green); }
 .minibar .seg.wants { background: #d97706; }
 .minibar .seg.save { background: var(--blue); }
 
+/* ---------- dashboard hero: safe-to-spend + next steps ---------- */
+.hero {
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: minmax(240px, 330px) 1fr;
+  gap: 4px 26px;
+  background: var(--green-soft);
+  border-color: #bcdcc8;
+}
+.hero .label { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green-dark); }
+.hero-value { font-family: Georgia, serif; font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--green-dark); margin: 2px 0 4px; }
+.hero-safe p { margin: 0; font-size: 13.5px; }
+.next-list { margin: 3px 0 0; padding-left: 20px; font-size: 14px; }
+.next-list li { margin: 5px 0; }
+.next-list li::marker { color: var(--green-dark); font-weight: 700; }
+
 /* ---------- tables ---------- */
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #f0ebdb; }
@@ -319,6 +335,8 @@ footer .rule { border-top: 1px solid var(--line); padding-top: 14px; }
   .grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
   .grid.cols-3, .grid.cols-2, .grid.main { grid-template-columns: 1fr; }
   .strip { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-value { font-size: 34px; }
   .page-head h1 { font-size: 26px; }
   .stat .value { font-size: 27px; }
   .topbar-inner { gap: 8px; padding: 10px 14px; }

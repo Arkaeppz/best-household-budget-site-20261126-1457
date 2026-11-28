@@ -11,6 +11,7 @@ import {
 import { money, pct, monthShort } from './format.js';
 import { budgetBars, trendChart } from './charts.js';
 import { payoff, payoffMonthLabel, goalMonths } from './finance.js';
+import { safeToSpend, nextSteps } from './nextsteps.js';
 
 const view = document.getElementById('view');
 
@@ -53,6 +54,10 @@ function renderDashboard(el) {
   const goalNow = goalMonths(GOALS[0].target, GOALS[0].saved, GOALS[0].monthly).months;
   const goalTrim = goalMonths(GOALS[0].target, GOALS[0].saved, GOALS[0].monthly + trimWin).months;
   const billsTotal = UPCOMING_BILLS.reduce((s, b) => s + b.amount, 0);
+  // Hero figures: December's safe-to-spend and the three next steps,
+  // computed in nextsteps.js from the same data as everything below.
+  const safe = safeToSpend();
+  const steps = nextSteps();
 
   el.innerHTML = `
   <div class="page-head">
@@ -60,6 +65,37 @@ function renderDashboard(el) {
     <h1>November, at a glance</h1>
     <p>${HOUSEHOLD.members} · take-home pay ${money(INCOME.total)}. Every figure below is
     this household's worked example month — and every tool on this site starts from these numbers.</p>
+  </div>
+
+  <div class="card hero">
+    <div class="hero-safe">
+      <div class="label">Safe to spend · December</div>
+      <div class="hero-value">${money(safe.amount)}</div>
+      <p>December's ${money(safe.pay)} pay with everything spoken for taken off:
+        ${money(safe.bills)} of bills due, ${money(safe.needs)} of needs still to buy,
+        ${money(safe.debt)} of debt minimums and ${money(safe.goals)} of savings promised.
+        What is left is genuinely free — wants and all.</p>
+    </div>
+    <div class="hero-steps">
+      <div class="label">Next steps</div>
+      <ol class="next-list">
+        <li><b>${steps.bills.first.date} — ring-fence ${money(steps.bills.total)}.</b>
+          ${steps.bills.first.desc.split(' — ')[0]} (${money(steps.bills.first.amount)}) lands first;
+          all ${steps.bills.count} December bills are due by Dec 15, and every one is planned for.</li>
+        <li><b>Payday — move ${money(steps.savings.total)} to the goals.</b>
+          The ${steps.savings.fund.name.toLowerCase()} reaches ${money(steps.savings.after)} of
+          ${money(steps.savings.fund.target)}
+          (${Math.round(steps.savings.after / steps.savings.fund.target * 100)}%) — savings leave
+          before spending starts. <a href="#/goals">Goals →</a></li>
+        <li><b>This month — hold ${steps.debt.over.name.toLowerCase()} to budget, send the
+          ${money(steps.debt.extra)} to the card.</b>
+          At ${money(steps.debt.card.payment + steps.debt.extra)}/mo the card clears in
+          ${steps.debt.boosted.months} months (${payoffMonthLabel(steps.debt.boosted.months)})
+          instead of ${steps.debt.base.months} — ${steps.debt.base.months - steps.debt.boosted.months}
+          months sooner and ${money(Math.round(steps.debt.base.interest - steps.debt.boosted.interest))}
+          less interest. <a href="#/debt">Payoff tool →</a></li>
+      </ol>
+    </div>
   </div>
 
   <div class="grid cols-4">
