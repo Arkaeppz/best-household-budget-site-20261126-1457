@@ -149,33 +149,6 @@ export const TREND = [
   { month: 'Nov', spent: 4223 },
 ];
 
-export const GUIDE_STEPS = [
-  {
-    title: '1 · Pay yourself first',
-    body: 'On payday, move savings out before anything else. This household moves $1,580 to savings the day the salaries land — what is left is what gets spent, not the other way round.',
-  },
-  {
-    title: '2 · Give every dollar a job',
-    body: 'Nine categories, each with its own budget. Housing is fixed; groceries, utilities and transport flex a little; fun money is budgeted too, so nobody has to feel guilty about the cinema.',
-  },
-  {
-    title: '3 · Log it the same day',
-    body: 'A 10-second note per spend beats a Sunday archaeology dig through bank statements. The log on this site is the whole month in one place — 29 entries, $4,223, every dollar accounted for.',
-  },
-  {
-    title: '4 · Compare, don’t guess',
-    body: 'At month’s end, budget vs actual per category. November: utilities ran $32 over (cold snap), dining $48 over (two birthdays) — and groceries came in $36 under. Adjust December, don’t scold November.',
-  },
-  {
-    title: '5 · Attack the expensive debt first',
-    body: 'The credit card charges 22.9% a year; the car loan 6.9%. Every spare dollar goes to the card first — $50 extra a month clears it 5 months sooner and saves $132 of interest.',
-  },
-  {
-    title: '6 · Keep the 50/30/20 guide in sight',
-    body: 'Roughly 50% needs, 30% wants, 20% savings. This household runs 61% needs — rent is heavy — so the savings rate is protected by keeping wants lean at 7.5% instead of 30%. The guide bends; the savings don’t.',
-  },
-];
-
 export function categoryById(id) {
   return CATEGORIES.find((c) => c.id === id);
 }

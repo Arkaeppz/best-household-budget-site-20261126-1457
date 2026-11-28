@@ -4,8 +4,19 @@
 
 import { INCOME, SPLIT_503020, CATEGORIES } from './data.js';
 import { money, pct } from './format.js';
-import { splitIncome } from './finance.js';
-import { splitDonut } from './charts.js';
+import { splitDonut } from './donut.js';
+
+// Split an income into needs/wants/savings shares (percent inputs).
+// Local to the planner — the only page that splits by percent — so the
+// first load's shared maths module does not carry it.
+function splitIncome(income, needsPct, wantsPct, savingsPct) {
+  const inc = Number(income) || 0;
+  return {
+    needs: (inc * needsPct) / 100,
+    wants: (inc * wantsPct) / 100,
+    savings: (inc * savingsPct) / 100,
+  };
+}
 
 const PRESETS = {
   '50/30/20 guide': [50, 30, 20],

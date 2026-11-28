@@ -1,11 +1,13 @@
-// charts.js — one job: draw the site's SVG charts from plain numbers.
-// No library, no canvas: small inline SVG the browser renders offline, and
-// the same helpers draw the dashboard bars, the trend chart and the planner
-// donut so every chart on the site agrees.
+// charts.js — one job: draw the dashboard's SVG charts from plain
+// numbers. No library, no canvas: small inline SVG the browser renders
+// offline. The planner's donut lives in donut.js, so this module — part
+// of the first load — carries only what the dashboard draws.
 
 import { money } from './format.js';
 
-// Horizontal budget-vs-actual bars, one row per category.
+// Horizontal budget-vs-actual bars, one row per category. The over/left
+// figure rides in the label row, so all nine categories fit the dashboard
+// cover without a third line per row.
 // rows: [{label, budget, actual, over}] — over flags the red treatment.
 export function budgetBars(rows, maxValue) {
   const max = maxValue || Math.max(...rows.map((r) => Math.max(r.budget, r.actual)));
@@ -15,39 +17,11 @@ export function budgetBars(rows, maxValue) {
     const over = r.actual > r.budget;
     return `<div class="bar-row${over ? ' over' : ''}">
       <div class="bar-label"><span class="bar-name">${r.label}</span>
-        <span class="bar-nums"><b>${money(r.actual)}</b> <i>of ${money(r.budget)}</i></span></div>
+        <span class="bar-nums"><span class="bar-diff">${over ? '+' + money(r.actual - r.budget) + ' over' : money(r.budget - r.actual) + ' left'}</span><b>${money(r.actual)}</b> <i>of ${money(r.budget)}</i></span></div>
       <div class="bar-track"><div class="bar-budget" style="width:${bW.toFixed(1)}%"></div>
         <div class="bar-actual${over ? ' over' : ''}" style="width:${aW.toFixed(1)}%"></div></div>
-      <div class="bar-diff">${over ? '+' + money(r.actual - r.budget) + ' over' : money(r.budget - r.actual) + ' left'}</div>
     </div>`;
   }).join('');
-}
-
-// Donut: three slices (needs / wants / savings) with a centre label.
-export function splitDonut(parts, centreTop, centreBottom) {
-  const total = parts.reduce((s, p) => s + p.value, 0) || 1;
-  const r = 70, cx = 90, cy = 90, circ = 2 * Math.PI * r;
-  let offset = 0;
-  const slices = parts.map((p) => {
-    const frac = p.value / total;
-    const dash = (frac * circ).toFixed(1);
-    const gap = (circ - frac * circ).toFixed(1);
-    const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.color}" stroke-width="26"
-      stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${(-offset * circ).toFixed(1)}"
-      transform="rotate(-90 ${cx} ${cy})"/>`;
-    offset += frac;
-    return el;
-  }).join('');
-  const legend = parts.map((p) =>
-    `<li><span class="dot" style="background:${p.color}"></span>${p.label}
-     <b>${money(p.value)}</b> <i>${Math.round((p.value / total) * 100)}%</i></li>`).join('');
-  return `<div class="donut-wrap">
-    <svg viewBox="0 0 180 180" class="donut" role="img" aria-label="Income split donut">${slices}
-      <text x="90" y="84" class="donut-centre-top">${centreTop}</text>
-      <text x="90" y="106" class="donut-centre-bottom">${centreBottom}</text>
-    </svg>
-    <ul class="donut-legend">${legend}</ul>
-  </div>`;
 }
 
 // Monthly spending trend: bars with a dashed budget line.

@@ -47,13 +47,3 @@ export function goalMonthlyNeeded(target, saved, months) {
   if (!(Number(months) > 0)) return Infinity;
   return remaining / Number(months);
 }
-
-// Split an income into needs/wants/savings shares (percent inputs).
-export function splitIncome(income, needsPct, wantsPct, savingsPct) {
-  const inc = Number(income) || 0;
-  return {
-    needs: (inc * needsPct) / 100,
-    wants: (inc * wantsPct) / 100,
-    savings: (inc * savingsPct) / 100,
-  };
-}

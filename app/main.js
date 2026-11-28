@@ -1,16 +1,16 @@
 // main.js — one job: the shell router and the dashboard page.
-// Hash routes: #/ dashboard, #/planner, #/expenses, #/goals, #/debt, #/guide.
-// Tool pages load on demand with dynamic import(), so the first load stays
-// small; the dashboard renders from data.js directly.
+// Hash routes: #/ dashboard, #/planner, #/expenses, #/goals, #/debt,
+// #/whatif, #/guide. Tool pages load on demand with dynamic import(), so
+// the first load stays small; the dashboard renders from data.js directly.
 
 import {
   MONTH, HOUSEHOLD, INCOME, CATEGORIES, BUDGET_TOTAL, ACTUAL_TOTAL,
   SAVED, SAVED_PLANNED, SAVINGS_RATE, EXPENSES, GOALS, DEBTS, TREND,
-  UPCOMING_BILLS, categoryById, logTotal,
+  UPCOMING_BILLS, SPLIT_503020, categoryById, logTotal,
 } from './data.js';
 import { money, pct, monthShort } from './format.js';
 import { budgetBars, trendChart } from './charts.js';
-import { payoff, payoffMonthLabel } from './finance.js';
+import { payoff, payoffMonthLabel, goalMonths } from './finance.js';
 
 const view = document.getElementById('view');
 
@@ -20,6 +20,7 @@ const ROUTES = {
   expenses: { title: 'Expenses', load: async (el) => (await import('./expenses.js')).renderExpenses(el) },
   goals: { title: 'Goals', load: async (el) => (await import('./goals.js')).renderGoals(el) },
   debt: { title: 'Debt', load: async (el) => (await import('./debt.js')).renderDebt(el) },
+  whatif: { title: 'What-if', load: async (el) => (await import('./whatif.js')).renderWhatif(el) },
   guide: { title: 'Guide', load: async (el) => (await import('./guide.js')).renderGuide(el) },
 };
 
@@ -44,14 +45,21 @@ function renderDashboard(el) {
   const cardPlan = payoff(DEBTS[0].balance, DEBTS[0].apr, DEBTS[0].payment);
   const recent = [...EXPENSES].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 6);
   const maxBar = Math.max(...CATEGORIES.map((c) => Math.max(c.budget, c.actual)));
+  // Strip figures: the planner's real split, the smallest what-if win
+  // (dining back inside budget, pointed at the first goal), next bills.
+  const split = SPLIT_503020.actual;
+  const dining = categoryById('dining');
+  const trimWin = dining.actual - dining.budget;
+  const goalNow = goalMonths(GOALS[0].target, GOALS[0].saved, GOALS[0].monthly).months;
+  const goalTrim = goalMonths(GOALS[0].target, GOALS[0].saved, GOALS[0].monthly + trimWin).months;
+  const billsTotal = UPCOMING_BILLS.reduce((s, b) => s + b.amount, 0);
 
   el.innerHTML = `
   <div class="page-head">
     <div class="kicker">${MONTH.label} · ${HOUSEHOLD.name}</div>
     <h1>November, at a glance</h1>
-    <p>${HOUSEHOLD.members}. Take-home pay ${money(INCOME.total)} — every dollar below
-    is real money from this household's worked example month, and every tool on this
-    site starts from these numbers.</p>
+    <p>${HOUSEHOLD.members} · take-home pay ${money(INCOME.total)}. Every figure below is
+    this household's worked example month — and every tool on this site starts from these numbers.</p>
   </div>
 
   <div class="grid cols-4">
@@ -69,7 +77,32 @@ function renderDashboard(el) {
       <div class="note">Guide asks 20% · <b>7.8 pts clear</b></div></div>
   </div>
 
-  <div class="grid main" style="margin-top:16px">
+  <div class="card strip">
+    <div class="strip-cell">
+      <div class="strip-label">Planner · November's real split</div>
+      <div class="minibar" role="img" aria-label="Income split bar">
+        <span class="seg needs" style="width:${(split.needs / INCOME.total * 100).toFixed(1)}%"></span><span class="seg wants" style="width:${(split.wants / INCOME.total * 100).toFixed(1)}%"></span><span class="seg save" style="width:${(split.savings / INCOME.total * 100).toFixed(1)}%"></span>
+      </div>
+      <p>Needs <b>${Math.round(split.needs / INCOME.total * 100)}%</b> · wants
+        <b>${Math.round(split.wants / INCOME.total * 100)}%</b> · savings
+        <b>${Math.round(split.savings / INCOME.total * 100)}%</b> — the 50/30/20 guide,
+        bent by rent. <a href="#/planner">Open the planner →</a></p>
+    </div>
+    <div class="strip-cell">
+      <div class="strip-label">What-if · the smallest useful cut</div>
+      <p>Dining back inside its ${money(dining.budget)} budget frees <b>${money(trimWin)} a month</b> —
+        the ${GOALS[0].name.toLowerCase()} lands <b>${goalNow - goalTrim} month sooner</b>
+        (${payoffMonthLabel(goalTrim)} instead of ${payoffMonthLabel(goalNow)}).
+        <a href="#/whatif">Try the simulator →</a></p>
+    </div>
+    <div class="strip-cell">
+      <div class="strip-label">Coming up · December</div>
+      <p>${UPCOMING_BILLS.slice(0, 2).map((b) => `<b>${b.date}</b> ${b.desc.split(' — ')[0]} ${money(b.amount)}`).join(' · ')} —
+        <b>${money(billsTotal)}</b> due before Dec 15, all of it already planned for.</p>
+    </div>
+  </div>
+
+  <div class="grid main" style="margin-top:12px">
     <div>
       <div class="card">
         <div class="card-head"><h2>Budget vs actual</h2>
@@ -80,12 +113,12 @@ function renderDashboard(el) {
           ${money(overTotal)} in total — ${over.map((c) => c.note.toLowerCase()).join('; ')}.
           Five categories came in ${money(underTotal)} under and covered it.</div>
       </div>
-      <div class="card" style="margin-top:16px">
+      <div class="card" style="margin-top:12px">
         <div class="card-head"><h2>Spending trend</h2><a href="#/expenses">Full log →</a></div>
         <p class="sub">Six months of spending against the ${money(BUDGET_TOTAL)} budget line.</p>
         ${trendChart(TREND, BUDGET_TOTAL)}
       </div>
-      <div class="card" style="margin-top:16px">
+      <div class="card" style="margin-top:12px">
         <div class="card-head"><h2>Latest expenses</h2><a href="#/expenses">All 29 →</a></div>
         <table><thead><tr><th>Date</th><th>What</th><th>Category</th><th class="num">Amount</th></tr></thead>
         <tbody>
@@ -108,7 +141,7 @@ function renderDashboard(el) {
           </div>`;
         }).join('')}
       </div>
-      <div class="card" style="margin-top:16px">
+      <div class="card" style="margin-top:12px">
         <div class="card-head"><h2>Debt snapshot</h2><a href="#/debt">Payoff tool →</a></div>
         <p class="sub">Highest interest first — the avalanche.</p>
         <ul class="bills">
@@ -122,7 +155,7 @@ function renderDashboard(el) {
           ${cardPlan ? money(Math.round(cardPlan.interest)) : '—'} of interest.
           <a href="#/debt">See what $50 more buys →</a></div>
       </div>
-      <div class="card" style="margin-top:16px">
+      <div class="card" style="margin-top:12px">
         <h2>Coming up in December</h2>
         <p class="sub">Bills already on the calendar — nothing sneaks up.</p>
         <ul class="bills">
@@ -130,7 +163,7 @@ function renderDashboard(el) {
           <li><span><b>Total due before Dec 15</b></span><b>${money(UPCOMING_BILLS.reduce((s, b) => s + b.amount, 0))}</b></li>
         </ul>
       </div>
-      <div class="card" style="margin-top:16px">
+      <div class="card" style="margin-top:12px">
         <h2>Start here</h2>
         <p class="sub">New to budgeting? Ten minutes, in order.</p>
         <div class="btnrow">
