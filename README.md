@@ -27,6 +27,9 @@ real figures in place, not an empty shell:
 - **Debt payoff** — avalanche order, a live payoff calculator (months,
   interest, debt-free date, what $50 extra a month buys) for the 22.9% credit
   card and the 6.9% car loan.
+- **What-if simulator** — sliders trim dining, groceries and fun by a
+  percent (plus an extra monthly saving); the freed money, the new savings
+  rate and a chosen goal's finish date all recompute live.
 - **Guide** — six habits for running a household budget in ten minutes a week.
 
 ## Layout
@@ -39,10 +42,11 @@ real figures in place, not an empty shell:
   example month, `finance.js` the payoff/goal maths every tool shares,
   `charts.js` the SVG charts, `format.js` the money formatting, `main.js`
   the router and dashboard, and `planner.js`, `expenses.js`, `goals.js`,
-  `debt.js`, `guide.js` one tool each (loaded on demand, so the first load
-  stays small).
-- `screenshots/` — the four judged stills: dashboard, planner, expense log,
-  and the debt tool on a phone.
+  `debt.js`, `whatif.js`, `guide.js` one tool each (loaded on demand, so the
+  first load stays small — the planner's donut even has its own module,
+  `donut.js`, so the dashboard never downloads it).
+- `screenshots/` — the four judged stills: dashboard, what-if simulator,
+  expense log, and the debt tool on a phone.
 - `serve.ts` — a tiny local server for running the site during development.
 
 ## Running it
