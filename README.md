@@ -13,9 +13,14 @@ An entry for make.fun's **Make the best household budget site** bounty
 month — the Alvarez household's November 2026 — so every page opens with
 real figures in place, not an empty shell:
 
-- **Dashboard** — income $5,850, spent $4,223, saved $1,627 (27.8% savings
-  rate), budget vs actual bars for nine categories, a six-month spending
-  trend, savings goals, a debt snapshot and December's upcoming bills.
+- **Dashboard** — a safe-to-spend headline for December ($1,044, with the
+  workings shown: pay minus the bills due, the rest of the month's needs,
+  debt minimums and savings already promised) and three next steps computed
+  from the month (ring-fence December's bills, move the savings on payday,
+  send dining's overspend to the credit card), then income $5,850, spent
+  $4,223, saved $1,627 (27.8% savings rate), budget vs actual bars for nine
+  categories, a six-month spending trend, savings goals, a debt snapshot
+  and December's upcoming bills.
 - **50/30/20 planner** — linked sliders that always sum to 100%, a live
   dollar split and donut, presets, and a plan-vs-actual comparison against
   the real November split (needs run 61% — rent is heavy).
@@ -41,8 +46,9 @@ real figures in place, not an empty shell:
   no fetched fonts, no network at all. One job per file: `data.js` holds the
   example month, `finance.js` the payoff/goal maths every tool shares,
   `charts.js` the SVG charts, `format.js` the money formatting, `main.js`
-  the router and dashboard, and `planner.js`, `expenses.js`, `goals.js`,
-  `debt.js`, `whatif.js`, `guide.js` one tool each (loaded on demand, so the
+  the router and dashboard, `nextsteps.js` the dashboard hero's
+  safe-to-spend and next-steps maths, and `planner.js`, `expenses.js`,
+  `goals.js`, `debt.js`, `whatif.js`, `guide.js` one tool each (loaded on demand, so the
   first load stays small — the planner's donut even has its own module,
   `donut.js`, so the dashboard never downloads it).
 - `screenshots/` — the four judged stills: dashboard, what-if simulator,
